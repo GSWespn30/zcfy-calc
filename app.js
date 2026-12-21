@@ -19,7 +19,7 @@
     const qf = qfBtn ? (qfBtn.dataset.v || '') : '';
     pickPool = GD.members.filter(m =>
       (!q || m.name.includes(q) || m.id === q) &&
-      (!qf || (qf === '51' ? m.qi === 51 : String(m.q) === qf)));
+      (!qf || String(m.qi) === qf));   // 用 qualityIndex 区分：5=紫 51=银
     pickPool.sort((a, b) => a.name.localeCompare(b.name, 'zh') || b.q - a.q || a.id.localeCompare(b.id));
     pickShown = 0;
     $('#pickList').innerHTML = '';
@@ -34,7 +34,7 @@
       d.className = 'p-row';
       const bidx = m.qi === 51 ? 51 : m.q;
       d.innerHTML = `<span class="pcard" style="background-image:url('img/boards/quality_board${bidx}.png')"><img loading="lazy" decoding="async" src="img/t/${m.pic}.webp" onerror="this.remove()"></span>` +
-        `<span class="qdot q${m.q}"></span><span class="nm">${esc(m.name)}</span>` +
+        `<span class="qdot ${m.qi === 51 ? 'q51dot' : ('q' + m.q)}"></span><span class="nm">${esc(m.name)}</span>` +
         `<span class="qtag ${m.qi === 51 ? 'q51' : ('q' + m.q)}">${tierName(m)}</span><span class="pid">#${m.id}</span>` +
         `<span class="pbase">传${m.base[0]} 盘${m.base[1]} 射${m.base[2]} 拦${m.base[3]} 抢${m.base[4]} 扑${m.base[5]}</span>`;
       d.onclick = () => openPlayer(m.id);
