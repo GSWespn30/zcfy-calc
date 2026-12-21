@@ -33,7 +33,7 @@
       const d = document.createElement('div');
       d.className = 'p-row';
       const bidx = m.qi === 51 ? 51 : m.q;
-      d.innerHTML = `<span class="pcard" style="background-image:url('img/boards/quality_board${bidx}.png')"><img loading="lazy" src="img/players/${m.pic}.png" onerror="this.remove()"></span>` +
+      d.innerHTML = `<span class="pcard" style="background-image:url('img/boards/quality_board${bidx}.png')"><img loading="lazy" decoding="async" src="img/t/${m.pic}.webp" onerror="this.remove()"></span>` +
         `<span class="qdot q${m.q}"></span><span class="nm">${esc(m.name)}</span>` +
         `<span class="qtag ${m.qi === 51 ? 'q51' : ('q' + m.q)}">${tierName(m)}</span><span class="pid">#${m.id}</span>` +
         `<span class="pbase">传${m.base[0]} 盘${m.base[1]} 射${m.base[2]} 拦${m.base[3]} 抢${m.base[4]} 扑${m.base[5]}</span>`;
@@ -87,7 +87,7 @@
     $('#pName').textContent = m.name;
     const avBox = $('#pAvBox');
     if (avBox) avBox.style.backgroundImage = `url('img/boards/quality_board${m.qi === 51 ? 51 : m.q}.png')`;
-    const av = $('#pAv'); if (av) { av.src = 'img/players/' + m.pic + '.png'; av.onerror = () => { av.remove(); }; }
+    const av = $('#pAv'); if (av) { av.src = 'img/t/' + m.pic + '.webp'; av.onerror = () => { av.remove(); }; }
     const q = $('#pQ'); q.textContent = tierName(m); q.className = 'qtag ' + (m.qi === 51 ? 'q51' : ('q' + m.q));
     $('#pId').textContent = '#' + m.id + ' · 底子 传' + m.base[0] + ' 盘' + m.base[1] + ' 射' + m.base[2] + ' 拦' + m.base[3] + ' 抢' + m.base[4] + ' 扑' + m.base[5];
 
@@ -118,7 +118,7 @@
       if (s && s.id && Z.IDX.first[s.id]) {
         const it = Z.IDX.first[s.id];
         slot.innerHTML = `<div class="sn">${esc(it.name)}<span class="qlabel q${it.q}">${QN[it.q]}</span></div>
-          <div class="sd">Lv ${s.lv}/${GD.equipMaxLv[String(it.q)]} · ${esc(eqSummary(it))}</div>`;
+          <div class="sd">Lv ${s.lv} / ${GD.equipMaxLv[String(it.q)]}</div>`;
       } else {
         slot.classList.add('empty');
         slot.innerHTML = `<div class="sn">＋ ${lab}</div><div class="sd">空</div>`;
@@ -136,7 +136,7 @@
       const it = qq ? Z.secondEquipFor(Z.MEDAL_BASE[i], qq) : null;
       if (it) {
         slot.innerHTML = `<div class="sn">${esc(it.name)}<span class="qlabel q${it.q}">${QN[it.q]}</span></div>
-          <div class="sd">${esc(perSummary(it.per))}</div>`;
+          <div class="sd">${esc(perSummaryCompact(it.per))}</div>`;
       } else {
         slot.classList.add('empty');
         slot.innerHTML = `<div class="sn">＋ ${lab}奖牌</div><div class="sd">空</div>`;
@@ -153,7 +153,7 @@
       const b = st.badges[i] ? Z.IDX.third[st.badges[i]] : null;
       if (b) {
         slot.innerHTML = `<div class="sn">${esc(b.name)}<span class="qlabel q${b.q}">${QN[b.q]}</span></div>
-          <div class="sd">${esc(perSummary(b.per))}</div>`;
+          <div class="sd">${esc(perSummaryCompact(b.per))}</div>`;
       } else {
         slot.classList.add('empty');
         slot.innerHTML = `<div class="sn">＋ 徽章 ${i + 1}</div><div class="sd">空</div>`;
@@ -170,7 +170,7 @@
       const slot = document.createElement('div'); slot.className = 'slot';
       const p = st.pasters[i] ? Z.IDX.paster[st.pasters[i]] : null;
       if (p) {
-        const pv = p.per.some(x => x) ? perSummary(p.per) : (p.skill ? '带技能 ' + ((GD.skills[p.skill] || {}).n || p.skill) : '无属性%');
+        const pv = p.per.some(x => x) ? perSummaryCompact(p.per) : (p.skill ? '带技能 ' + ((GD.skills[p.skill] || {}).n || p.skill) : '无属性%');
         slot.innerHTML = `<div class="sn">${esc(p.name)}<span class="qlabel q${p.q}">${QN[p.q]}</span></div>
           <div class="sd">${esc(pv)}</div>`;
       } else {
@@ -207,8 +207,6 @@
     });
     html += `<tr><td>加总</td>` + r.total.map(v => `<td>${v}</td>`).join('') + '</tr>';
     html += '</table>';
-    html += `<div class="stat-line">装备%合计：${A.map((k, i) => AN[k] + ' ' + r.equipPct[i] + '%').join('，')}（固定值：${A.map((k, i) => AN[k] + ' ' + r.equipFlat[i]).join('，')}）</div>`;
-    html += `<div class="stat-line">贴纸%合计：${A.map((k, i) => AN[k] + ' ' + r.pastPct[i] + '%').join('，')}</div>`;
     html += `<div class="stat-line">战力 = floor(六维和 ${r.sum} ÷ 6) × (1 + 技能 ${r.skillBonus}%) = ${r.power}</div>`;
     $('#breakdown').innerHTML = html;
   }
@@ -226,6 +224,17 @@
     const parts = [];
     for (let i = 0; i < 6; i++) if (per[i]) parts.push(`${names[i]}+${per[i]}%`);
     return parts.join(' ');
+  }
+
+  function perSummaryCompact(per) {
+    const names = ['传', '盘', '射', '拦', '抢', '扑'];
+    const nz = [];
+    for (let i = 0; i < 6; i++) if (per[i]) nz.push([names[i], per[i]]);
+    if (!nz.length) return '';
+    const vals = new Set(nz.map(x => x[1]));
+    if (nz.length === 6 && vals.size === 1) return '全属性 +' + nz[0][1] + '%';
+    if (vals.size === 1) return nz.map(x => x[0]).join('/') + ' +' + nz[0][1] + '%';
+    return nz.map(x => x[0] + '+' + x[1] + '%').join(' ');
   }
 
   /* ================= radar ================= */
@@ -575,7 +584,7 @@
       let h = `<div class="mlist"><div class="mrow${pick == null ? ' sel' : ''}" data-q=""><span class="t">（空）</span></div>`;
       opts.forEach(e => {
         h += `<div class="mrow${pick === e.q ? ' sel' : ''}" data-q="${e.q}"><span class="qtag q${e.q}">${QN[e.q]}</span>` +
-          `<span class="t">${esc(e.name)}</span><span class="d">${esc(perSummary(e.per))}</span></div>`;
+          `<span class="t">${esc(e.name)}</span><span class="d">${esc(perSummaryCompact(e.per))}</span></div>`;
       });
       return h + '</div>';
     };
@@ -599,7 +608,7 @@
       let h = `<div class="mlist"><div class="mrow${pick === '' ? ' sel' : ''}" data-id=""><span class="t">（空）</span></div>`;
       shown.forEach(e => {
         h += `<div class="mrow${pick === e.id ? ' sel' : ''}" data-id="${e.id}"><span class="qtag q${e.q}">${QN[e.q]}</span>` +
-          `<span class="t">${esc(e.name)}</span><span class="d">${esc(perSummary(e.per))}</span></div>`;
+          `<span class="t">${esc(e.name)}</span><span class="d">${esc(perSummaryCompact(e.per))}</span></div>`;
       });
       if (!shown.length) h += `<div class="stat-line">没有匹配的徽章</div>`;
       return h + '</div>';
@@ -634,7 +643,7 @@
       const arr = cand();
       let h = `<div class="mlist"><div class="mrow${pick === '' ? ' sel' : ''}" data-id=""><span class="t">（空）</span></div>`;
       arr.slice(0, 400).forEach(p => {
-        const pv = p.per.some(x => x) ? perSummary(p.per) : '';
+        const pv = p.per.some(x => x) ? perSummaryCompact(p.per) : '';
         const sk = p.skill ? '带技能 ' + ((GD.skills[p.skill] || {}).n || p.skill) : '';
         h += `<div class="mrow${pick === p.id ? ' sel' : ''}" data-id="${p.id}"><span class="qtag q${p.q}">${QN[p.q]}</span>` +
           `<span class="t">${esc(p.name)}</span><span class="d">${esc([pv, sk].filter(Boolean).join(' ｜ '))}</span></div>`;
