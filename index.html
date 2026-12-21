@@ -123,6 +123,46 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 .skillrow .sk-n{font-weight:600;min-width:90px}
 .skillrow .sk-lock{color:#9a9486;font-size:12px}
 .pips{letter-spacing:1px}
+
+/* ---------- 手机适配 ---------- */
+#radar{width:100%;height:auto;display:block}
+.p-row .pbase{min-width:0}
+.slot,.ctrl,.mini>*{min-width:0}
+#breakdown{overflow-x:auto}
+@media (max-width:760px){
+  #app{padding:10px 10px 40px}
+  .pick-head{flex-wrap:wrap;align-items:center;row-gap:6px}
+  .pick-head h1{font-size:18px;width:100%}
+  .pick-head .sub{width:100%}
+  #btnDemo{margin-left:0 !important}
+  .pick-bar{flex-wrap:wrap}
+  .pick-bar input{width:100%;min-width:0}
+  .pick-bar .qchips{width:100%}
+  .pick-list{grid-template-columns:1fr}
+  .p-row .pbase{display:none}
+  .phead{flex-wrap:wrap;row-gap:6px}
+  .pname{font-size:18px;flex-wrap:wrap}
+  #pId{word-break:break-all}
+  .top-grid{grid-template-columns:1fr}
+  .radar-card{max-width:340px;margin:0 auto}
+  .ctrl-row .ctrl{padding:8px 2px}
+  .erow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .erow .rlabel{grid-column:1 / -1;padding:4px 0}
+  .paster-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mini{flex-wrap:wrap;gap:6px}
+  .chem-item{flex-wrap:wrap}
+  table.bd{table-layout:fixed}
+  table.bd th,table.bd td{padding:4px 2px;font-size:11px}
+  table.bd td:first-child,table.bd th:first-child{width:52px}
+  .modal-box{width:96vw;max-height:92vh}
+  .modal-body{padding:10px}
+  .skillrow{flex-wrap:wrap;row-gap:4px}
+  .mrow{flex-wrap:wrap}
+  .numrow{flex-wrap:wrap}
+  .stat-line{word-break:break-word;overflow-wrap:anywhere}
+  .slot .sd{white-space:normal}
+  .slot .sn{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
