@@ -33,7 +33,7 @@
       const d = document.createElement('div');
       d.className = 'p-row';
       const bidx = m.qi === 51 ? 51 : m.q;
-      d.innerHTML = `<span class="pcard" style="background-image:url('img/boards/quality_board${bidx}.png')"><img src="img/players/${m.pic}.png" onerror="this.remove()"></span>` +
+      d.innerHTML = `<span class="pcard" style="background-image:url('img/boards/quality_board${bidx}.png')"><img loading="lazy" src="img/players/${m.pic}.png" onerror="this.remove()"></span>` +
         `<span class="qdot q${m.q}"></span><span class="nm">${esc(m.name)}</span>` +
         `<span class="qtag ${m.qi === 51 ? 'q51' : ('q' + m.q)}">${tierName(m)}</span><span class="pid">#${m.id}</span>` +
         `<span class="pbase">传${m.base[0]} 盘${m.base[1]} 射${m.base[2]} 拦${m.base[3]} 抢${m.base[4]} 扑${m.base[5]}</span>`;
