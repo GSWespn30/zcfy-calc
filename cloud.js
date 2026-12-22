@@ -152,11 +152,6 @@
     } else { b.textContent = '☁ 登录 / 同步'; b.classList.remove('on'); }
   }
 
-  async function loginAnon() {
-    const { error } = await sb.auth.signInAnonymously();
-    if (error) App.toast('匿名登录失败：' + (error.message || '') + '（需在 Supabase 后台打开 Anonymous sign-ins）');
-  }
-
   function openAccModal() {
     if (!cloudReady()) {
       App.modal('账号 / 云同步', '<div class="more-tip">云功能没配置好（config.js 或 SDK 缺失），本机功能一切照常。</div>', null);
@@ -164,22 +159,32 @@
     }
     if (!user) {
       const whN = Z.Wh.load().length;
-      const html = `<div class="stat-line">登录后，你的「我的球员仓库 + 阵容 + 各球员状态」会自动同步到云端；公开的阵容会出现在「阵容广场」。` +
+      const html = `<div class="stat-line">用<b>邮箱验证码</b>登录：填邮箱 → 收到 6 位数字验证码 → 输进来点登录。登录后「我的球员仓库 + 阵容 + 球员状态」自动同步到云端；公开的阵容会出现在「阵容广场」。` +
         (whN ? `本机现有 <b>${whN}</b> 张仓库卡，登录后自动传上去。` : '') + `</div>` +
-        `<div class="mlist"><div class="mrow" data-act="anon"><span class="t">⚡ 一键游客登录（无需邮箱，最快）</span><span class="d">马上同步</span></div></div>` +
-        `<h3 style="margin-top:14px">或者用邮箱登录（换设备也能用）</h3>` +
-        `<div class="acc-row"><input type="email" id="accEmail" placeholder="you@example.com"><button class="btn primary" id="accSend">发送登录链接</button></div>` +
-        `<div class="acc-note">会往邮箱发一封带登录链接的邮件，点开链接回到本页即登录成功（没收到就看看垃圾箱）。</div>`;
+        `<div class="acc-row"><input type="email" id="accEmail" placeholder="你的邮箱，如 123456@qq.com"><button class="btn primary" id="accSend">发送验证码</button></div>` +
+        `<div class="acc-row"><input type="text" id="accCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" style="max-width:150px;flex:none"><button class="btn primary" id="accVerify">登录</button></div>` +
+        `<div class="acc-note" id="accNote">没收到？看看垃圾箱 / 订阅邮件，或者等 60 秒后再点一次发送。</div>`;
       App.modal('账号 / 云同步', html, null);
-      document.querySelectorAll('#mBody [data-act="anon"]').forEach(r => r.onclick = () => { App.closeModal(); loginAnon(); });
+      const setNote = t => { const n = $('#accNote'); if (n) n.textContent = t; };
       $('#accSend').onclick = async () => {
         const em = ($('#accEmail').value || '').trim();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { App.toast('邮箱格式不对'); return; }
         $('#accSend').disabled = true;
-        const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + location.pathname } });
+        const { error } = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true } });
         $('#accSend').disabled = false;
-        if (error) App.toast('发送失败：' + (error.message || error));
-        else App.toast('登录链接已发到 ' + em + '，点开邮件里的链接即可');
+        if (error) setNote('发送失败：' + (error.message || error));
+        else { setNote('验证码已发到 ' + em + '，请查收（可能在垃圾箱）。'); App.toast('验证码已发送 ✓'); }
+      };
+      $('#accVerify').onclick = async () => {
+        const em = ($('#accEmail').value || '').trim();
+        const code = ($('#accCode').value || '').trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { App.toast('先填邮箱'); return; }
+        if (!/^\d{6}$/.test(code)) { App.toast('验证码是 6 位数字'); return; }
+        $('#accVerify').disabled = true;
+        const { error } = await sb.auth.verifyOtp({ email: em, token: code, type: 'email' });
+        $('#accVerify').disabled = false;
+        if (error) setNote('登录失败：' + (error.message || '验证码不对或已过期'));
+        else App.closeModal();   // 登录成功 → onAuthStateChange → 自动同步
       };
       return;
     }
