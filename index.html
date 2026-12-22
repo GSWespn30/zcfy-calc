@@ -125,12 +125,98 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 .skillrow .sk-lock{color:#9a9486;font-size:12px}
 .pips{letter-spacing:1px}
 
+/* ---------- top nav ---------- */
+#topnav{position:sticky;top:0;z-index:30;background:#fffdf8;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 18px;flex-wrap:wrap}
+#topnav .brand{font-weight:800;color:var(--accent);margin-right:6px;font-size:15px;white-space:nowrap}
+#topnav button[data-nav]{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;white-space:nowrap}
+#topnav button[data-nav].on{background:var(--accent);border-color:var(--accent);color:#fff}
+.nbadge{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);font-size:12px}
+#topnav button[data-nav].on .nbadge{background:rgba(255,255,255,.25)}
+
+/* ---------- 我的球员仓库 ---------- */
+.wh-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.wh-head h1{font-size:20px}
+.wh-head small{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.wh-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.wh-bar select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
+.wh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.wcard{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 8px;cursor:pointer}
+.wcard:hover{border-color:#c9b98f;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.wcard .pcard{width:42px;height:52px}
+.wmain{min-width:0;flex:1}
+.wnm{font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wsub{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsub b{color:var(--accent)}
+.wtag{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#e8f4e8;color:#2e7d32;border:1px solid #bfdcbf;font-weight:400}
+.wtag.bslot{background:#eef2f8;color:#365a8c;border-color:#c8d6ea}
+.wdel{flex:none;border:none;background:none;color:#b7b1a2;font-size:14px;padding:4px 6px;align-self:flex-start;cursor:pointer}
+.wdel:hover{color:#c62828}
+
+/* ---------- 阵容 ---------- */
+.ln-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ln-top h1{font-size:20px}
+.ln-top label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.ln-top select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;max-width:190px}
+.ln-power{font-size:13px;color:var(--sub);margin-left:auto}
+.ln-power b{font-size:22px;color:var(--accent);margin-left:4px;vertical-align:-2px}
+.ln-power small{color:var(--sub);font-weight:400}
+.ln-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.pitch{position:relative;width:100%;max-width:470px;margin:0 auto;aspect-ratio:0.70;border-radius:12px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#3f8f52 0 12.5%,#38864c 12.5% 25%);
+  border:2px solid rgba(255,255,255,.55);box-shadow:inset 0 0 40px rgba(0,0,0,.22)}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pitch svg *{vector-effect:non-scaling-stroke}
+.fslot{position:absolute;transform:translate(-50%,-42%);display:flex;flex-direction:column;align-items:center;cursor:pointer;width:74px;z-index:2;padding:0}
+.fslot .fav{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#ddd;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;position:relative;flex:none}
+.fslot .fav img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.fav.qb6{border-color:#f5a623}.fav.qb5{border-color:#b06ad6}.fav.qb51{border-color:#aab4bf}.fav.qb4{border-color:#5bb2f5}.fav.qb3{border-color:#6ccf7b}.fav.qb2{border-color:#cfd8dc}
+.fslot.empty .fav{background:rgba(0,0,0,.22);border:2px dashed rgba(255,255,255,.65);font-size:15px}
+.fslot.mis .fav{border-color:#e53935}
+.fsn{font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);border-radius:9px;padding:0 7px;margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.55}
+.fslot.empty .fsn{font-weight:400;background:rgba(0,0,0,.35)}
+.fsm{font-size:10px;color:#eaffea;text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+.fchem{position:absolute;top:-5px;right:2px;background:#ffd54f;color:#5a3d00;font-size:10px;font-weight:800;border-radius:7px;padding:0 4px;line-height:15px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.fmis{position:absolute;top:-5px;left:2px;background:#e53935;color:#fff;font-size:10px;border-radius:6px;padding:0 3px;line-height:15px}
+.ln-right{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px}
+.ln-right h3{margin:8px 0 8px}
+.lline{display:flex;align-items:center;gap:8px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px;cursor:pointer}
+.lline:hover{border-color:#c9b98f}
+.lline.empty{justify-content:center;border-style:dashed;color:#b7b1a2;font-size:13px;min-height:46px}
+.lline .pcard{width:30px;height:37px}
+.ll-main{min-width:0;flex:1}
+.ll-nm{font-weight:600;font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ll-sub{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-cand{max-height:380px;overflow:auto;padding-right:2px}
+.chem-box{display:flex;flex-direction:column;gap:8px}
+.chem-group{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.chem-group h4{margin:0 0 6px;font-size:13px;color:#5a564c}
+.chem-group summary{cursor:pointer;font-size:13px;color:#5a564c;font-weight:600;user-select:none}
+.chem-group summary + .chem-item{margin-top:6px}
+.chem-item .ctag{font-size:11px;color:#2e7d32;background:#e8f4e8;border:1px solid #bfdcbf;border-radius:4px;padding:0 4px;margin-left:4px;font-weight:400}
+.chem-item .ctag.b{color:#365a8c;background:#eef2f8;border-color:#c8d6ea}
+.chem-item .cb{min-width:70px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chip{font-size:12px;background:#fff7dd;border:1px solid #ecd88b;border-radius:9px;padding:1px 8px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(43,42,38,.92);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:99;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+
 /* ---------- 手机适配 ---------- */
 #radar{width:100%;height:auto;display:block}
 .p-row .pbase{min-width:0}
 .slot,.ctrl,.mini>*{min-width:0}
 #breakdown{overflow-x:auto}
 @media (max-width:760px){
+  #topnav{padding:6px 10px;gap:6px}
+  #topnav .brand{width:100%;margin:0;font-size:13px}
+  #topnav button[data-nav]{padding:5px 10px;font-size:13px}
+  .wh-grid{grid-template-columns:1fr}
+  .ln-main{grid-template-columns:1fr}
+  .ln-power{margin-left:0;width:100%}
+  .ln-top select{max-width:170px}
+  .pitch{max-width:100%}
+  .fslot{width:62px}
+  .fslot .fav{width:32px;height:32px}
+  .fsn{font-size:11px}
+  .ln-cand{max-height:none}
   #app{padding:10px 10px 40px}
   .pick-head{flex-wrap:wrap;align-items:center;row-gap:6px}
   .pick-head h1{font-size:18px;width:100%}
@@ -167,6 +253,12 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 </style>
 </head>
 <body>
+<nav id="topnav">
+  <span class="brand">中超风云1 · 阵容助手</span>
+  <button data-nav="calc">属性计算器</button>
+  <button data-nav="wh">我的球员仓库<span id="navWhN" class="nbadge">0</span></button>
+  <button data-nav="lineup">阵容</button>
+</nav>
 <div id="app">
 
   <!-- ============ 球员选择 ============ -->
@@ -197,6 +289,7 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
     <div class="phead">
       <button id="btnBack">← 换球员</button>
       <div class="pname"><span id="pAvBox" class="pav-big"><img id="pAv" alt=""></span><span id="pName"></span><span id="pQ" class="qtag"></span><span id="pId"></span></div>
+      <button id="btnWh" class="btn primary" style="margin-left:auto">存入我的球员仓库</button>
       <button id="btnReset">重置该球员</button>
     </div>
 
@@ -228,16 +321,58 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
     <h3>贴纸 3+1 <small>周贴纸 ×3 ＋ 月/巅贴纸 ×1</small></h3>
     <div class="paster-row" id="pasterRow"></div>
 
-    <h3>化学反应 <small>点击卡片展开 / 收起</small></h3>
-    <div class="chem-card" id="chemCard">
-      <div id="chemHead">—</div>
-      <div class="chem-list" id="chemList"></div>
-    </div>
-
     <h3>能力明细</h3>
     <div id="breakdown"></div>
   </section>
+
+  <!-- ============ 我的球员仓库 ============ -->
+  <section id="whView" class="hidden">
+    <div class="wh-head">
+      <h1>我的球员仓库 <small id="whSub"></small></h1>
+      <button id="btnWhAdd" class="btn primary" style="margin-left:auto">＋ 去卡池选球员</button>
+    </div>
+    <div class="wh-bar">
+      <div id="whPos" class="qchips">
+        <button data-v="" class="on">全部</button>
+        <button data-v="前锋">前锋</button>
+        <button data-v="中场">中场</button>
+        <button data-v="后卫">后卫</button>
+        <button data-v="门将">门将</button>
+      </div>
+      <select id="whSort">
+        <option value="power">按战力↓</option>
+        <option value="lvl">按等级↓</option>
+        <option value="add">按加入顺序</option>
+      </select>
+    </div>
+    <div id="whGrid" class="wh-grid"></div>
+  </section>
+
+  <!-- ============ 阵容 ============ -->
+  <section id="lineupView" class="hidden">
+    <div class="ln-top">
+      <h1>阵容</h1>
+      <label>阵型 <select id="lnFormation"></select></label>
+      <button id="lnAuto" class="btn">一键上阵</button>
+      <button id="lnClear" class="btn">清空阵型</button>
+      <div class="ln-power">球队战力<b id="lnPower">0</b> <small id="lnPowerNote"></small><br><small id="lnTeamNote"></small></div>
+      <button id="lnSave" class="btn primary">保存</button>
+    </div>
+    <div class="ln-main">
+      <div class="pitch" id="pitch"></div>
+      <div class="ln-right">
+        <h3>替补 <small>可激活化学反应 · 5 人</small></h3>
+        <div id="lnBench"></div>
+        <h3>候补 <small>仓库里还没上阵的球员</small></h3>
+        <div id="lnCand" class="ln-cand"></div>
+      </div>
+    </div>
+    <h3>化学反应 <small id="chemSum"></small></h3>
+    <div id="lnChem" class="chem-box"></div>
+  </section>
 </div>
+
+<div id="toast" class="toast hidden"></div>
 
 <div id="modal" class="modal hidden">
   <div class="modal-box">
@@ -250,5 +385,6 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 <script src="data.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
+<script src="lineup.js"></script>
 </body>
 </html>

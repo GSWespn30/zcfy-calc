@@ -44,8 +44,8 @@
     return GD.secondEquip.find(e => e.base === base && e.q === q) || null;
   }
 
-  /* 主计算：返回六维全拆解 + 战力 */
-  function calc(m, st) {
+  /* 主计算：返回六维全拆解 + 战力。chemPct = 化学反应全属性加成%（作用在 基础+潜力 上） */
+  function calc(m, st, chemPct) {
     const base = baseAttrs(m, st.lvl, st.ascend);
     const pot = A.map((k, i) => Math.max(0, Math.floor(st.potent[i] || 0)));
 
@@ -80,13 +80,15 @@
       if (p) p.per.forEach((x, i) => pastPct[i] += x);
     });
 
-    const equip = [], paster = [], total = [];
+    const chemP = chemPct || 0;
+    const equip = [], paster = [], chem = [], total = [];
     for (let i = 0; i < 6; i++) {
       const bp = base[i] + pot[i];
       const e = F(bp * equipPct[i] / 100) + equipFlat[i];
       const p = F(bp * pastPct[i] / 100);
-      equip.push(e); paster.push(p);
-      total.push(base[i] + pot[i] + e + p);
+      const ch = chemP ? F(bp * chemP / 100) : 0;
+      equip.push(e); paster.push(p); chem.push(ch);
+      total.push(base[i] + pot[i] + e + p + ch);
     }
 
     // 技能系数（含突破 plus 与贴纸带的技能）
@@ -113,8 +115,40 @@
     const sum = total.reduce((a, b) => a + b, 0);
     const power = F(F(sum / 6) * (1 + skillBonus / 100));
 
-    return { base, pot, equipPct, equipFlat, equip, pastPct, paster, total, sum, skillBonus, power };
+    return { base, pot, equipPct, equipFlat, equip, pastPct, paster, chem, total, sum, skillBonus, power };
   }
+
+  /* ================= 化学反应 ================= */
+  const CHEM = GD.chemCombos || [];
+  /* poolCanon: 在场球员的 canonical id（member.cm || member.id）集合
+     返回 { active:[组合下标], pct:{canon:加成%}, near:[{ci, missN, misses:[id…]}] }
+     near = 已凑到至少 1 人但还没凑齐的组合，按「还差人数」从少到多、同差人数按「组合总人数」从多到少排序 */
+  function chemEval(poolCanon) {
+    const pool = new Set(poolCanon);
+    const pct = {}, active = [], near = [];
+    CHEM.forEach((c, ci) => {
+      let have = 0; const misses = [];
+      for (const id of c.ids) {
+        if (pool.has(id)) have++;
+        else misses.push(id);
+      }
+      if (misses.length === 0) {
+        active.push(ci);
+        for (const id of c.ids) pct[id] = (pct[id] || 0) + c.b;
+      } else if (have > 0) {
+        near.push({ ci, missN: misses.length, misses });
+      }
+    });
+    near.sort((a, b) =>
+      a.missN - b.missN ||
+      CHEM[b.ci].ids.length - CHEM[a.ci].ids.length ||
+      CHEM[b.ci].b - CHEM[a.ci].b);
+    return { active, pct, near };
+  }
+
+  /* ================= 本地存储 ================= */
+  function lsGet(k, d) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   function saveState(st) {
     try { localStorage.setItem('zcfy:' + st.mid, JSON.stringify(st)); } catch (e) {}
@@ -127,8 +161,45 @@
     return null;
   }
 
+  /* ---- 我的球员仓库： [{wid, st}]，同名卡可存多张（各自独立状态） ---- */
+  function whLoad() { const a = lsGet('zcfy:wh:v1', []); return Array.isArray(a) ? a : []; }
+  function whSave(arr) { lsSet('zcfy:wh:v1', arr); }
+  function whAdd(st) {
+    const arr = whLoad();
+    const seq = (lsGet('zcfy:widseq', 0) || 0) + 1;
+    lsSet('zcfy:widseq', seq);
+    let s = seq, wid = 'w' + s.toString(36) + Date.now().toString(36);
+    while (arr.some(e => e.wid === wid)) {
+      s++; lsSet('zcfy:widseq', s);
+      wid = 'w' + s.toString(36) + Date.now().toString(36);
+    }
+    arr.push({ wid, st: JSON.parse(JSON.stringify(st)) });
+    whSave(arr);
+    return wid;
+  }
+  function whGet(wid) { return whLoad().find(e => e.wid === wid) || null; }
+  function whUpdate(wid, st) {
+    const arr = whLoad();
+    const e = arr.find(x => x.wid === wid);
+    if (e) { e.st = JSON.parse(JSON.stringify(st)); whSave(arr); }
+  }
+  function whRemove(wid) { whSave(whLoad().filter(e => e.wid !== wid)); }
+
+  /* ---- 阵容：{fi: 阵型id, starters:[wid×11], bench:[wid×5]} ---- */
+  function lnDefault() { return { fi: '24', starters: Array(11).fill(null), bench: Array(5).fill(null) }; }
+  function lnLoad() {
+    const o = lsGet('zcfy:lineup:v1', null) || {};
+    const d = lnDefault();
+    const pad = (a, n) => { a = Array.isArray(a) ? a.slice(0, n) : []; while (a.length < n) a.push(null); return a; };
+    return { fi: String(o.fi || d.fi), starters: pad(o.starters, 11), bench: pad(o.bench, 5) };
+  }
+  function lnSave(o) { lsSet('zcfy:lineup:v1', o); }
+
   global.ZCalc = {
     A, MEDAL_BASE, IDX, F,
-    defaultState, baseAttrs, potentialTotal, calc, saveState, loadState, secondEquipFor
+    defaultState, baseAttrs, potentialTotal, calc, saveState, loadState, secondEquipFor,
+    chemEval,
+    Wh: { load: whLoad, save: whSave, add: whAdd, get: whGet, update: whUpdate, remove: whRemove },
+    Ln: { load: lnLoad, save: lnSave, default: lnDefault }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

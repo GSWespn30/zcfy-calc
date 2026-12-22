@@ -10,6 +10,7 @@
   const RADAR_ORDER = [1, 0, 3, 5, 4, 2];  // 盘带 传球 拦截 扑救 抢断 射门 (与游戏六维图同序)
 
   let curM = null, curSt = null, curCalc = null;
+  let curWid = null, curBack = 'calc';   // 当前编辑的是「我的球员仓库」里的哪张卡 / 返回去向
 
   /* ================= picker ================= */
   let pickPool = [], pickShown = 0;
@@ -51,12 +52,17 @@
   }
 
   /* ================= panel ================= */
-  function openPlayer(mid) {
+  function openPlayer(mid, wid, back) {
+    curWid = wid || null;
+    curBack = back || 'calc';
     curM = Z.IDX.member[mid];
-    curSt = Z.loadState(mid) || Z.defaultState(mid);
+    let src = null;
+    if (curWid) { const e = Z.Wh.get(curWid); src = e ? JSON.parse(JSON.stringify(e.st)) : null; }
+    else src = Z.loadState(mid);
     // 兼容：补齐缺省字段
     const d = Z.defaultState(mid);
-    curSt = Object.assign(d, curSt);
+    curSt = Object.assign(d, src || {});
+    curSt.mid = mid;
     curSt.potent = (curSt.potent || [0, 0, 0, 0, 0, 0]).slice(0, 6);
     curSt.first = (curSt.first || [null, null, null]).slice(0, 3);
     curSt.medals = (curSt.medals || [null, null, null]).slice(0, 3);
@@ -65,17 +71,21 @@
     curSt.skills = curSt.skills || {};
     curSt.skillPlus = curSt.skillPlus || {};
     curSt.pSkill = curSt.pSkill || {};
-    $('#pickView').classList.add('hidden');
-    $('#panelView').classList.remove('hidden');
+    $('#btnBack').textContent = curBack === 'wh' ? '← 我的球员仓库' : curBack === 'lineup' ? '← 阵容' : '← 换球员';
+    updateWhBtn();
+    showView('panel');
+    if (curBack === 'calc') { try { history.replaceState(null, '', '#id=' + mid); } catch (e) {} }
     refreshPanel(true);
   }
   function backToPicker() {
-    curM = null; curSt = null;
-    $('#panelView').classList.add('hidden');
-    $('#pickView').classList.remove('hidden');
-    renderPicker();
+    const back = curBack;
+    curM = null; curSt = null; curCalc = null; curWid = null;
+    showPage(back === 'wh' || back === 'lineup' ? back : 'calc');
   }
-  function commit() { Z.saveState(curSt); curCalc = Z.calc(curM, curSt); renderPanel(); }
+  function commit() {
+    if (curWid) Z.Wh.update(curWid, curSt); else Z.saveState(curSt);
+    curCalc = Z.calc(curM, curSt); renderPanel();
+  }
   function refreshPanel(scrollTop) {
     curCalc = Z.calc(curM, curSt);
     renderPanel();
@@ -181,19 +191,6 @@
       pr.appendChild(slot);
     }
 
-    // 化学反应
-    const ch = GD.chemistry[m.cm || m.id] || [];
-    $('#chemHead').innerHTML = ch.length
-      ? `该球员共 <b>${ch.length}</b> 条化学反应 —— 点击展开 / 收起`
-      : '该球员没有化学反应记录';
-    const cl = $('#chemList');
-    cl.innerHTML = ch.map(e => {
-      const gains = A.map((k, i) => AN[k] + '+' + Z.F((r.base[i] + r.pot[i]) * e.b / 100)).join(' ');
-      return `<div class="chem-item"><span class="cn">${esc(e.n)}</span><span class="cb">全属性+${e.b}%</span>` +
-        `<span class="cm">与 ${esc(e.m.join('、'))} 齐上阵<br>按当前基础+潜力：<span style="color:#555">${gains}</span></span></div>`;
-    }).join('');
-    cl.classList.remove('open');
-
     // 明细表
     const rows = [
       ['基础数值', r.base],
@@ -284,7 +281,7 @@
       foot.appendChild(b);
       okHandler = onOk;
     }
-    const c = document.createElement('button'); c.className = 'btn'; c.textContent = '取消';
+    const c = document.createElement('button'); c.className = 'btn'; c.textContent = onOk ? '取消' : '关闭';
     c.onclick = closeModal;
     foot.appendChild(c);
     $('#modal').classList.remove('hidden');
@@ -665,6 +662,37 @@
     $('#pq').oninput = () => { filter = $('#pq').value.trim(); refresh(); };
   }
 
+  /* ================= 页面切换 / 公共工具 ================= */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
+  }
+  function showView(v) {
+    [['pick', '#pickView'], ['panel', '#panelView'], ['wh', '#whView'], ['lineup', '#lineupView']]
+      .forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('hidden', k !== v); });
+  }
+  function updateNavBadge() {
+    const n = $('#navWhN'); if (n) n.textContent = Z.Wh.load().length;
+  }
+  function showPage(p, setHash) {
+    if (p === 'wh' && window.WhUI) { showView('wh'); window.WhUI.render(); }
+    else if (p === 'lineup' && window.LineupUI) { showView('lineup'); window.LineupUI.render(); }
+    else { p = 'calc'; showView('pick'); renderPicker(); }
+    document.querySelectorAll('#topnav button[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === p));
+    updateNavBadge();
+    if (setHash) { try { history.replaceState(null, '', '#' + p); } catch (e) {} }
+  }
+  function updateWhBtn() {
+    const b = $('#btnWh'); if (!b) return;
+    b.textContent = curWid ? '✓ 已在我的仓库（点击保存）' : '存入我的球员仓库';
+    b.classList.toggle('primary', !curWid);
+  }
+
   /* ================= 事件绑定 ================= */
   $('#q').oninput = renderPicker;
   $('#qf').onclick = e => {
@@ -682,9 +710,28 @@
   $('#btnLvl').onclick = modalLevel;
   $('#btnAsc').onclick = modalAsc;
   $('#btnSkill').onclick = modalSkill;
-  $('#chemCard').onclick = () => $('#chemList').classList.toggle('open');
   $('#mClose').onclick = closeModal;
   $('#modal').onclick = e => { if (e.target === $('#modal')) closeModal(); };
+  $('#btnWh').onclick = () => {
+    curSt.mid = curM.id;
+    if (curWid) {
+      Z.Wh.update(curWid, curSt);
+      toast('已保存到我的球员仓库 ✓');
+    } else {
+      curWid = Z.Wh.add(curSt);
+      updateWhBtn();
+      updateNavBadge();
+      toast(`已存入我的球员仓库：${curM.name} ✓`);
+    }
+  };
+  document.querySelectorAll('#topnav button[data-nav]').forEach(b => b.onclick = () => showPage(b.dataset.nav, true));
+  window.addEventListener('hashchange', () => {
+    const h = location.hash || '';
+    if (h === '#wh' || h === '#lineup' || h === '#calc') {
+      if (!$('#panelView').classList.contains('hidden')) return;  // 面板里点返回由代码处理
+      showPage(h.slice(1));
+    }
+  });
 
   /* 校验样例：艾克森（与游戏内截图逐项对拍过的状态） */
   function loadDemo(mid) {
@@ -717,14 +764,21 @@
     }
   }
   const demoBtn = document.getElementById('btnDemo');
-  if (demoBtn) demoBtn.onclick = () => { loadDemo('1009'); location.hash = 'id=1009'; openPlayer('1009'); };
+  if (demoBtn) demoBtn.onclick = () => { loadDemo('1009'); openPlayer('1009', null, 'calc'); };
   const demoBtn2 = document.getElementById('btnDemo2');
-  if (demoBtn2) demoBtn2.onclick = () => { loadDemo('20508'); location.hash = 'id=20508'; openPlayer('20508'); };
+  if (demoBtn2) demoBtn2.onclick = () => { loadDemo('20508'); openPlayer('20508', null, 'calc'); };
 
-  // 支持 #id=1009 深链直达球员面板；&demo=1 载入校验样例
-  const mHash = /id=(\d+)/.exec(location.hash || '');
-  if (mHash && Z.IDX.member[mHash[1]]) {
-    if (/demo=1/.test(location.hash)) loadDemo(mHash[1]);
-    openPlayer(mHash[1]);
-  } else renderPicker();
+  function start() {
+    // 支持 #id=1009 深链直达球员面板；&demo=1 载入校验样例
+    const h = location.hash || '';
+    const mHash = /id=(\d+)/.exec(h);
+    if (mHash && Z.IDX.member[mHash[1]]) {
+      if (/demo=1/.test(h)) loadDemo(mHash[1]);
+      openPlayer(mHash[1], null, 'calc');
+    } else if (h === '#wh') showPage('wh');
+    else if (h === '#lineup') showPage('lineup');
+    else showPage('calc');
+  }
+
+  window.App = { openPlayer, showPage, showView, modal: openModal, closeModal, toast, updateNavBadge, start };
 })();
