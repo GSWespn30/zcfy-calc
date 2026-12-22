@@ -127,7 +127,7 @@
     const sel = $('#lnFormation');
     if (sel.value !== f.id) sel.value = f.id;
 
-    // 化学反应池 = 首发 11 + 替补 5（候补不算）
+    // 化学反应池 = 首发 11 + 替补 7（候补不算）
     const poolW = [...ln.starters, ...ln.bench].filter(Boolean);
     const chem = Z.chemEval(poolW.map(w => canonOf(whMap[w])));
 
@@ -160,7 +160,7 @@
 
     $('#lnPower').textContent = teamPower;
     $('#lnPowerNote').textContent = teamPower > teamBase ? `含化学反应 +${teamPower - teamBase}` : '';
-    $('#lnTeamNote').textContent = `首发 ${cntS}/11 · 替补 ${ln.bench.filter(Boolean).length}/5 · 个人战力之和`;
+    $('#lnTeamNote').textContent = `首发 ${cntS}/11 · 替补 ${ln.bench.filter(Boolean).length}/${ln.bench.length} · 个人战力之和`;
 
     // 替补
     $('#lnBench').innerHTML = ln.bench.map((wid, k) => {
@@ -200,7 +200,7 @@
       ? `在场 ${pool.length} 人（首发+替补）· 激活 ${active.length} 条`
       : '';
     if (!pool.length) {
-      box.innerHTML = `<div class="more-tip">阵容还是空的。化学反应按「首发 11 + 替补 5」的在场球员判定：把有组合的球员放进首发或替补即自动激活；下面还会列出「还差几个人凑齐」的组合，按差的人数从少到多排。</div>`;
+      box.innerHTML = `<div class="more-tip">阵容还是空的。化学反应按「首发 11 + 替补 7」的在场球员判定：把有组合的球员放进首发或替补即自动激活；下面还会列出「还差几个人凑齐」的组合，按差的人数从少到多排。</div>`;
       return;
     }
     let h = '';
@@ -326,7 +326,7 @@
         `<span class="t">首发 · ${POS_CN[role] || role}${fit ? ' <b style="color:#2e7d32;font-weight:400">✓位置适配</b>' : ''}</span>` +
         `<span class="d">${cur ? '当前：' + esc(cur) : '空位'}</span></div>`;
     });
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < ln.bench.length; k++) {
       const cur = ln.bench[k] ? nmOf(ln.bench[k]) : '';
       h += `<div class="mrow" data-act="assign" data-kind="bench" data-i="${k}"><span class="t">替补 ${k + 1}</span>` +
         `<span class="d">${cur ? '当前：' + esc(cur) : '空位'}</span></div>`;
@@ -349,7 +349,7 @@
     const pool = wh.map(e => ({ e, m: mOf(e), pw: Z.calc(mOf(e), e.st).power }))
       .sort((a, b) => b.pw - a.pw);
     const usedW = new Set();
-    const starters = Array(11).fill(null), bench = Array(5).fill(null);
+    const starters = Array(11).fill(null), bench = Array(7).fill(null);
     f.pos.forEach((p, i) => {
       const role = GD.posRole[String(p)] || '';
       const fit = pool.find(x => !usedW.has(x.e.wid) && x.m.pos.includes(role));
@@ -357,7 +357,7 @@
       if (pick) { starters[i] = pick.e.wid; usedW.add(pick.e.wid); }
     });
     let bk = 0;
-    for (const x of pool) { if (bk >= 5) break; if (!usedW.has(x.e.wid)) { bench[bk++] = x.e.wid; usedW.add(x.e.wid); } }
+    for (const x of pool) { if (bk >= bench.length) break; if (!usedW.has(x.e.wid)) { bench[bk++] = x.e.wid; usedW.add(x.e.wid); } }
     ln.starters = starters; ln.bench = bench;
     Z.Ln.save(ln);
     renderLineup();
@@ -405,7 +405,7 @@
     $('#lnAuto').onclick = autoFill;
     $('#lnClear').onclick = () => {
       if (!confirm('清空首发和替补？候补（仓库里没上阵的球员）不受影响。')) return;
-      const l = Z.Ln.load(); l.starters = Array(11).fill(null); l.bench = Array(5).fill(null);
+      const l = Z.Ln.load(); l.starters = Array(11).fill(null); l.bench = Array(7).fill(null);
       Z.Ln.save(l); renderLineup();
     };
     $('#lnSave').onclick = () => {

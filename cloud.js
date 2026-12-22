@@ -37,7 +37,7 @@
       const l0 = data.lineup || {};
       const pad = (a, n) => { a = Array.isArray(a) ? a.slice(0, n) : []; while (a.length < n) a.push(null); return a; };
       localStorage.setItem('zcfy:wh:v1', JSON.stringify(wh));
-      localStorage.setItem('zcfy:lineup:v1', JSON.stringify({ fi: String(l0.fi || '24'), starters: pad(l0.starters, 11), bench: pad(l0.bench, 5) }));
+      localStorage.setItem('zcfy:lineup:v1', JSON.stringify({ fi: String(l0.fi || '24'), starters: pad(l0.starters, 11), bench: pad(l0.bench, 7) }));
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i) || '';
         if (/^zcfy:\d+$/.test(k)) localStorage.removeItem(k);
