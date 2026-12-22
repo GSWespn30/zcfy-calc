@@ -5,6 +5,18 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  /* 每个 canon id 的全部品质版本（橙/紫/银/蓝/绿） */
+  const VARIANTS = {};
+  GD.members.forEach(m => { const c = m.cm || m.id; (VARIANTS[c] = VARIANTS[c] || []).push(m); });
+  const QORD = ['橙', '紫', '银', '蓝', '绿', '白'];
+  const variantTags = cid => {
+    const vs = VARIANTS[cid] || [];
+    const seen = {}, out = [];
+    vs.forEach(v => { const q = K.tierName(v); if (!seen[q]) { seen[q] = 1; out.push({ q, cls: K.qcls(v) }); } });
+    out.sort((a, b) => QORD.indexOf(a.q) - QORD.indexOf(b.q));
+    return out.map(x => `<span class="qtag ${x.cls}">${x.q}</span>`).join('');
+  };
+
   const TIERS = [
     { cls: 't0', label: '卡面大连' },
     { cls: 't1', label: '小传效力' },
@@ -38,7 +50,7 @@
       return `<div class="ts-card" data-id="${p.id}" data-name="${esc(p.name)}" title="点击：反馈这个问题球员">` +
         (m ? K.cardThumb(m) : '') +
         `<div class="wmain"><div class="wnm">${esc(p.name)}` +
-        (m ? ` <span class="qtag ${K.qcls(m)}">${K.tierName(m)}</span>` : '') +
+        (m ? ' ' + variantTags(p.id) : '') +
         ` <span class="ts-tier ${t.cls}">${t.label}</span></div>` +
         `<div class="wsub">${esc(pos)}</div>` +
         `<div class="wsub">卡面 ${esc(cl)} · 化学 ${p.n || 0} 条</div>` +
