@@ -159,10 +159,10 @@
     }
     if (!user) {
       const whN = Z.Wh.load().length;
-      const html = `<div class="stat-line">用<b>邮箱验证码</b>登录：填邮箱 → 收到 6 位数字验证码 → 输进来点登录。登录后「我的球员仓库 + 阵容 + 球员状态」自动同步到云端；公开的阵容会出现在「阵容广场」。` +
+      const html = `<div class="stat-line">用<b>邮箱验证码</b>登录：填邮箱 → 收到数字验证码 → 输进来点登录。登录后「我的球员仓库 + 阵容 + 球员状态」自动同步到云端；公开的阵容会出现在「阵容广场」。` +
         (whN ? `本机现有 <b>${whN}</b> 张仓库卡，登录后自动传上去。` : '') + `</div>` +
         `<div class="acc-row"><input type="email" id="accEmail" placeholder="你的邮箱，如 123456@qq.com"><button class="btn primary" id="accSend">发送验证码</button></div>` +
-        `<div class="acc-row"><input type="text" id="accCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" style="max-width:150px;flex:none"><button class="btn primary" id="accVerify">登录</button></div>` +
+        `<div class="acc-row"><input type="text" id="accCode" inputmode="numeric" maxlength="10" placeholder="邮件里的数字验证码" style="max-width:170px;flex:none"><button class="btn primary" id="accVerify">登录</button></div>` +
         `<div class="acc-note" id="accNote">没收到？看看垃圾箱 / 订阅邮件，或者等 60 秒后再点一次发送。</div>`;
       App.modal('账号 / 云同步', html, null);
       const setNote = t => { const n = $('#accNote'); if (n) n.textContent = t; };
@@ -179,7 +179,7 @@
         const em = ($('#accEmail').value || '').trim();
         const code = ($('#accCode').value || '').trim();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { App.toast('先填邮箱'); return; }
-        if (!/^\d{6}$/.test(code)) { App.toast('验证码是 6 位数字'); return; }
+        if (!/^\d{6,10}$/.test(code)) { App.toast('请输入邮件里的数字验证码（6~10 位）'); return; }
         $('#accVerify').disabled = true;
         const { error } = await sb.auth.verifyOtp({ email: em, token: code, type: 'email' });
         $('#accVerify').disabled = false;
