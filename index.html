@@ -199,6 +199,25 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 .chip{font-size:12px;background:#fff7dd;border:1px solid #ecd88b;border-radius:9px;padding:1px 8px;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(43,42,38,.92);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:99;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 
+/* ---------- 账号按钮 / 阵容广场 ---------- */
+#navAcc{margin-left:auto;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;white-space:nowrap;cursor:pointer}
+#navAcc.on{background:#e8f4e8;border-color:#9cc79c;color:#2e7d32}
+.sq-list{display:flex;flex-direction:column;gap:8px}
+.sq-card{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.sq-card:hover{border-color:#c9b98f;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.sq-rank{width:28px;height:28px;border-radius:50%;background:#efe9da;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6d2e;flex:none;font-size:13px}
+.sq-card:nth-child(1) .sq-rank{background:#f5d76e;color:#6b4e00}
+.sq-card:nth-child(2) .sq-rank{background:#d7dde3;color:#49525c}
+.sq-card:nth-child(3) .sq-rank{background:#e3b78c;color:#6b3b12}
+.sq-main{min-width:0;flex:1}
+.sq-nm{font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sq-sub{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq-pw{font-size:20px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.ro .fslot{pointer-events:none;cursor:default}
+.acc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.acc-row input[type=text],.acc-row input[type=email]{flex:1;min-width:160px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.acc-note{font-size:12px;color:var(--sub);margin:4px 0}
+
 /* ---------- 手机适配 ---------- */
 #radar{width:100%;height:auto;display:block}
 .p-row .pbase{min-width:0}
@@ -258,6 +277,8 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
   <button data-nav="calc">属性计算器</button>
   <button data-nav="wh">我的球员仓库<span id="navWhN" class="nbadge">0</span></button>
   <button data-nav="lineup">阵容</button>
+  <button data-nav="square">阵容广场</button>
+  <button id="navAcc">☁ 登录 / 同步</button>
 </nav>
 <div id="app">
 
@@ -370,6 +391,15 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
     <h3>化学反应 <small id="chemSum"></small></h3>
     <div id="lnChem" class="chem-box"></div>
   </section>
+
+  <!-- ============ 阵容广场 ============ -->
+  <section id="squareView" class="hidden">
+    <div class="wh-head">
+      <h1>阵容广场 <small id="sqSub">大家公开的阵容 · 按球队战力排序</small></h1>
+      <button id="sqRefresh" class="btn" style="margin-left:auto">刷新</button>
+    </div>
+    <div id="sqList" class="sq-list"></div>
+  </section>
 </div>
 
 <div id="toast" class="toast hidden"></div>
@@ -386,5 +416,8 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 <script src="calc.js"></script>
 <script src="app.js"></script>
 <script src="lineup.js"></script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>

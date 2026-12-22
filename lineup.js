@@ -430,7 +430,14 @@
 
   window.WhUI = { render: renderWh };
   window.LineupUI = { render: renderLineup };
+  /* 给云同步 / 阵容广场复用的小工具 */
+  window.LineupKit = {
+    POS_CN, CAT_NAMES, CANON_NAME, PITCH_SVG,
+    formationById, slotPos, roleOfSlot, tierName, qcls, bidxOf, posCn, cardThumb,
+    canonOfMember: m => (m.cm || m.id),
+    canonOfEntry: e => { const m = mOf(e); return m.cm || m.id; }
+  };
 
   init();
-  App.start();
+  /* App.start() 由 cloud.js（最后一个脚本）调用，保证 SquareUI 已就位 */
 })();

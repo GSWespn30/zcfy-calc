@@ -150,8 +150,17 @@
   function lsGet(k, d) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+  /* 本地存档变化钩子（云同步用）：记录改动时间戳 + 通知监听者 */
+  let changeHook = null;
+  function touch() {
+    try { localStorage.setItem('zcfy:localTs', String(Date.now())); } catch (e) {}
+    if (changeHook) { try { changeHook(); } catch (e) {} }
+  }
+  function onLocalChange(fn) { changeHook = fn; }
+
   function saveState(st) {
     try { localStorage.setItem('zcfy:' + st.mid, JSON.stringify(st)); } catch (e) {}
+    touch();
   }
   function loadState(mid) {
     try {
@@ -163,7 +172,7 @@
 
   /* ---- 我的球员仓库： [{wid, st}]，同名卡可存多张（各自独立状态） ---- */
   function whLoad() { const a = lsGet('zcfy:wh:v1', []); return Array.isArray(a) ? a : []; }
-  function whSave(arr) { lsSet('zcfy:wh:v1', arr); }
+  function whSave(arr) { lsSet('zcfy:wh:v1', arr); touch(); }
   function whAdd(st) {
     const arr = whLoad();
     const seq = (lsGet('zcfy:widseq', 0) || 0) + 1;
@@ -193,12 +202,12 @@
     const pad = (a, n) => { a = Array.isArray(a) ? a.slice(0, n) : []; while (a.length < n) a.push(null); return a; };
     return { fi: String(o.fi || d.fi), starters: pad(o.starters, 11), bench: pad(o.bench, 5) };
   }
-  function lnSave(o) { lsSet('zcfy:lineup:v1', o); }
+  function lnSave(o) { lsSet('zcfy:lineup:v1', o); touch(); }
 
   global.ZCalc = {
     A, MEDAL_BASE, IDX, F,
     defaultState, baseAttrs, potentialTotal, calc, saveState, loadState, secondEquipFor,
-    chemEval,
+    chemEval, onLocalChange, touch,
     Wh: { load: whLoad, save: whSave, add: whAdd, get: whGet, update: whUpdate, remove: whRemove },
     Ln: { load: lnLoad, save: lnSave, default: lnDefault }
   };

@@ -673,7 +673,7 @@
     toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
   }
   function showView(v) {
-    [['pick', '#pickView'], ['panel', '#panelView'], ['wh', '#whView'], ['lineup', '#lineupView']]
+    [['pick', '#pickView'], ['panel', '#panelView'], ['wh', '#whView'], ['lineup', '#lineupView'], ['square', '#squareView']]
       .forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('hidden', k !== v); });
   }
   function updateNavBadge() {
@@ -682,11 +682,21 @@
   function showPage(p, setHash) {
     if (p === 'wh' && window.WhUI) { showView('wh'); window.WhUI.render(); }
     else if (p === 'lineup' && window.LineupUI) { showView('lineup'); window.LineupUI.render(); }
+    else if (p === 'square' && window.SquareUI) { showView('square'); window.SquareUI.render(); }
     else { p = 'calc'; showView('pick'); renderPicker(); }
     document.querySelectorAll('#topnav button[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === p));
     updateNavBadge();
     if (setHash) { try { history.replaceState(null, '', '#' + p); } catch (e) {} }
   }
+  /* 云端存档下发后，按当前页面重绘 */
+  function refreshAll() {
+    const cur = document.querySelector('#topnav button[data-nav].on');
+    const p = cur ? cur.dataset.nav : 'calc';
+    if (!$('#panelView').classList.contains('hidden')) { curM = null; curSt = null; curCalc = null; curWid = null; }
+    hideModal();
+    showPage(p || 'calc');
+  }
+  function hideModal() { $('#modal').classList.add('hidden'); }
   function updateWhBtn() {
     const b = $('#btnWh'); if (!b) return;
     b.textContent = curWid ? '✓ 已在我的仓库（点击保存）' : '存入我的球员仓库';
@@ -727,7 +737,7 @@
   document.querySelectorAll('#topnav button[data-nav]').forEach(b => b.onclick = () => showPage(b.dataset.nav, true));
   window.addEventListener('hashchange', () => {
     const h = location.hash || '';
-    if (h === '#wh' || h === '#lineup' || h === '#calc') {
+    if (h === '#wh' || h === '#lineup' || h === '#square' || h === '#calc') {
       if (!$('#panelView').classList.contains('hidden')) return;  // 面板里点返回由代码处理
       showPage(h.slice(1));
     }
@@ -775,10 +785,9 @@
     if (mHash && Z.IDX.member[mHash[1]]) {
       if (/demo=1/.test(h)) loadDemo(mHash[1]);
       openPlayer(mHash[1], null, 'calc');
-    } else if (h === '#wh') showPage('wh');
-    else if (h === '#lineup') showPage('lineup');
+    } else if (h === '#wh' || h === '#lineup' || h === '#square') showPage(h.slice(1));
     else showPage('calc');
   }
 
-  window.App = { openPlayer, showPage, showView, modal: openModal, closeModal, toast, updateNavBadge, start };
+  window.App = { openPlayer, showPage, showView, modal: openModal, closeModal, toast, updateNavBadge, start, refreshAll };
 })();
