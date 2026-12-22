@@ -199,6 +199,23 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 .chip{font-size:12px;background:#fff7dd;border:1px solid #ecd88b;border-radius:9px;padding:1px 8px;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(43,42,38,.92);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:99;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 
+/* ---------- 队套 ---------- */
+.ts-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.ts-chip{padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ts-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ts-chip b{margin-left:2px}
+.ts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+.ts-card{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 8px;cursor:pointer}
+.ts-card:hover{border-color:#c9b98f;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.ts-card .pcard{width:42px;height:52px}
+.ts-tier{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;font-weight:400;border:1px solid transparent;line-height:17px;white-space:nowrap}
+.ts-tier.t0{background:#e8f4e8;color:#2e7d32;border-color:#bfdcbf}
+.ts-tier.t1{background:#e9f1fb;color:#2c5aa0;border-color:#c3d6ee}
+.ts-tier.t2{background:#fff4e0;color:#9a6400;border-color:#eed3a0}
+.ts-tier.t3{background:#f0eee9;color:#7a7466;border-color:#ddd6c6}
+.ts-ev{font-size:11px;color:#9a9486;margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fb-text{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:vertical;box-sizing:border-box}
+
 /* ---------- 账号按钮 / 阵容广场 ---------- */
 #navAcc{margin-left:auto;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;white-space:nowrap;cursor:pointer}
 #navAcc.on{background:#e8f4e8;border-color:#9cc79c;color:#2e7d32}
@@ -228,6 +245,7 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
   #topnav .brand{width:100%;margin:0;font-size:13px}
   #topnav button[data-nav]{padding:5px 10px;font-size:13px}
   .wh-grid{grid-template-columns:1fr}
+  .ts-grid{grid-template-columns:1fr}
   .ln-main{grid-template-columns:1fr}
   .ln-power{margin-left:0;width:100%}
   .ln-top select{max-width:170px}
@@ -277,6 +295,7 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
   <button data-nav="calc">属性计算器</button>
   <button data-nav="wh">我的球员仓库<span id="navWhN" class="nbadge">0</span></button>
   <button data-nav="lineup">阵容</button>
+  <button data-nav="teamset">队套</button>
   <button data-nav="square">阵容广场</button>
   <button id="navAcc">☁ 登录 / 同步</button>
 </nav>
@@ -392,6 +411,17 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
     <div id="lnChem" class="chem-box"></div>
   </section>
 
+  <!-- ============ 队套 ============ -->
+  <section id="teamsetView" class="hidden">
+    <div class="wh-head">
+      <h1>队套 · 大连 <small id="tsSub"></small></h1>
+      <button id="tsFbBtn" class="btn" style="margin-left:auto">✏️ 反馈 / 报错</button>
+    </div>
+    <div id="tsLegend" class="ts-legend"></div>
+    <div class="acc-note" style="margin-bottom:10px">高召回版 v1 —— 先保证不漏：按<b>确定程度</b>从高到低排序（卡面大连 → 小传效力 → 大连籍/青训 → 辽宁系）。发现错漏点右上角反馈，或直接点那张球员卡。</div>
+    <div id="tsGrid" class="ts-grid"></div>
+  </section>
+
   <!-- ============ 阵容广场 ============ -->
   <section id="squareView" class="hidden">
     <div class="wh-head">
@@ -418,6 +448,7 @@ table.bd tr:last-child td{border-bottom:none;font-weight:700}
 <script src="lineup.js"></script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
+<script src="teamset.js"></script>
 <script src="cloud.js"></script>
 </body>
 </html>

@@ -673,7 +673,7 @@
     toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
   }
   function showView(v) {
-    [['pick', '#pickView'], ['panel', '#panelView'], ['wh', '#whView'], ['lineup', '#lineupView'], ['square', '#squareView']]
+    [['pick', '#pickView'], ['panel', '#panelView'], ['wh', '#whView'], ['lineup', '#lineupView'], ['teamset', '#teamsetView'], ['square', '#squareView']]
       .forEach(([k, sel]) => { const el = $(sel); if (el) el.classList.toggle('hidden', k !== v); });
   }
   function updateNavBadge() {
@@ -682,6 +682,7 @@
   function showPage(p, setHash) {
     if (p === 'wh' && window.WhUI) { showView('wh'); window.WhUI.render(); }
     else if (p === 'lineup' && window.LineupUI) { showView('lineup'); window.LineupUI.render(); }
+    else if (p === 'teamset' && window.TeamSetUI) { showView('teamset'); window.TeamSetUI.render(); }
     else if (p === 'square' && window.SquareUI) { showView('square'); window.SquareUI.render(); }
     else { p = 'calc'; showView('pick'); renderPicker(); }
     document.querySelectorAll('#topnav button[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === p));
@@ -737,7 +738,7 @@
   document.querySelectorAll('#topnav button[data-nav]').forEach(b => b.onclick = () => showPage(b.dataset.nav, true));
   window.addEventListener('hashchange', () => {
     const h = location.hash || '';
-    if (h === '#wh' || h === '#lineup' || h === '#square' || h === '#calc') {
+    if (h === '#wh' || h === '#lineup' || h === '#teamset' || h === '#square' || h === '#calc') {
       if (!$('#panelView').classList.contains('hidden')) return;  // 面板里点返回由代码处理
       showPage(h.slice(1));
     }
@@ -785,7 +786,7 @@
     if (mHash && Z.IDX.member[mHash[1]]) {
       if (/demo=1/.test(h)) loadDemo(mHash[1]);
       openPlayer(mHash[1], null, 'calc');
-    } else if (h === '#wh' || h === '#lineup' || h === '#square') showPage(h.slice(1));
+    } else if (h === '#wh' || h === '#lineup' || h === '#teamset' || h === '#square') showPage(h.slice(1));
     else showPage('calc');
   }
 

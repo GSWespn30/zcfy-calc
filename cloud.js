@@ -328,6 +328,19 @@
     App.modal(`${r.nickname || '匿名教练'} 的阵容 · 战力 ${power}`, html, null);
   }
 
+  /* ---------- 问题反馈（自由文本 → public.feedback） ---------- */
+  async function submitFeedback(text) {
+    if (!sb) { App.toast('云未配置，无法提交'); return false; }
+    try {
+      const r = await sb.from('feedback').insert({ content: String(text).slice(0, 1000), page: (location.hash || '#teamset').slice(0, 60) });
+      if (r.error) throw r.error;
+      return true;
+    } catch (e) {
+      App.toast('反馈提交失败：' + (e.message || e));
+      return false;
+    }
+  }
+
   /* ---------- 链接导入：#import=<json> ---------- */
   function handleImportHash() {
     const h = location.hash || '';
@@ -390,7 +403,7 @@
   }
 
   window.SquareUI = { render: renderSquare };
-  window.AppCloud = { openAccModal, pushNow, renderSquare };
+  window.AppCloud = { openAccModal, pushNow, renderSquare, submitFeedback };
 
   init();
   App.start();
