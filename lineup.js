@@ -344,6 +344,7 @@
   function autoFill() {
     const wh = Z.Wh.load();
     if (!wh.length) { App.toast('仓库里还没有球员，先去存几张卡'); return; }
+    ln = Z.Ln.load();
     const f = formationById(ln.fi);
     const pool = wh.map(e => ({ e, m: mOf(e), pw: Z.calc(mOf(e), e.st).power }))
       .sort((a, b) => b.pw - a.pw);
@@ -433,7 +434,7 @@
   /* 给云同步 / 阵容广场复用的小工具 */
   window.LineupKit = {
     POS_CN, CAT_NAMES, CANON_NAME, PITCH_SVG,
-    formationById, slotPos, roleOfSlot, tierName, qcls, bidxOf, posCn, cardThumb,
+    formationById, slotPos, roleOfSlot, tierName, qcls, bidxOf, posCn, cardThumb, autoFill,
     canonOfMember: m => (m.cm || m.id),
     canonOfEntry: e => { const m = mOf(e); return m.cm || m.id; }
   };

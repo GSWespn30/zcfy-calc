@@ -328,6 +328,36 @@
     App.modal(`${r.nickname || '匿名教练'} 的阵容 · 战力 ${power}`, html, null);
   }
 
+  /* ---------- 链接导入：#import=<json> ---------- */
+  function handleImportHash() {
+    const h = location.hash || '';
+    const m = /[#&]import=([^&]+)/.exec(h);
+    if (!m) return;
+    let obj = null;
+    try { obj = JSON.parse(decodeURIComponent(m[1])); } catch (e) {}
+    try { history.replaceState(null, '', '#lineup'); } catch (e) {}
+    if (!obj || !Array.isArray(obj.players)) { App.toast('导入链接格式不对'); return; }
+    if (obj.replace) {            // 先清空本机仓库和阵容，再导入
+      Z.Wh.save([]);
+      Z.Ln.save(Z.Ln.default());
+    }
+    let n = 0;
+    obj.players.forEach(p => {
+      const mid = String(p.mid);
+      if (!Z.IDX.member[mid]) return;
+      const st = Z.defaultState(mid);
+      st.lvl = Math.max(1, Math.min(GD.levelMax, parseInt(p.lvl, 10) || 1));
+      st.ascend = Math.max(0, Math.min(GD.ascendMax, parseInt(p.ascend, 10) || 0));
+      Z.Wh.add(st); n++;
+    });
+    if (obj.formation && K.formationById(String(obj.formation))) {
+      const l = Z.Ln.load(); l.fi = String(obj.formation); Z.Ln.save(l);
+    }
+    if (obj.auto && K.autoFill) K.autoFill();
+    App.showPage(obj.auto ? 'lineup' : 'wh', true);
+    App.toast(`已导入 ${n} 名球员${obj.auto ? '并自动上阵' : '到我的球员仓库'} ✓`);
+  }
+
   /* ---------- 启动 ---------- */
   function init() {
     const acc = $('#navAcc'); if (acc) acc.onclick = openAccModal;
@@ -358,4 +388,5 @@
 
   init();
   App.start();
+  handleImportHash();
 })();
