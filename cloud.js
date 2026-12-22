@@ -336,13 +336,19 @@
     let obj = null;
     try { obj = JSON.parse(decodeURIComponent(m[1])); } catch (e) {}
     try { history.replaceState(null, '', '#lineup'); } catch (e) {}
-    if (!obj || !Array.isArray(obj.players)) { App.toast('导入链接格式不对'); return; }
+    if (!obj || typeof obj !== 'object') { App.toast('导入链接格式不对'); return; }
+    let list = null;
+    if (Array.isArray(obj.players)) list = obj.players;
+    else if (typeof obj.p === 'string') {   // 紧凑格式 "mid:lvl,mid:lvl,…"
+      list = obj.p.split(',').map(s => { const a = s.split(':'); return { mid: a[0], lvl: +a[1] || 1 }; });
+    }
+    if (!list) { App.toast('导入链接格式不对'); return; }
     if (obj.replace) {            // 先清空本机仓库和阵容，再导入
       Z.Wh.save([]);
       Z.Ln.save(Z.Ln.default());
     }
     let n = 0;
-    obj.players.forEach(p => {
+    list.forEach(p => {
       const mid = String(p.mid);
       if (!Z.IDX.member[mid]) return;
       const st = Z.defaultState(mid);
