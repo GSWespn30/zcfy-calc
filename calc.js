@@ -194,13 +194,13 @@
   }
   function whRemove(wid) { whSave(whLoad().filter(e => e.wid !== wid)); }
 
-  /* ---- 阵容：{fi: 阵型id, starters:[wid×11], bench:[wid×7]} ---- */
-  function lnDefault() { return { fi: '24', starters: Array(11).fill(null), bench: Array(7).fill(null) }; }
+  /* ---- 阵容：{fi: 阵型id, starters:[wid×11], bench:[wid×12]} ---- */
+  function lnDefault() { return { fi: '24', starters: Array(11).fill(null), bench: Array(12).fill(null) }; }
   function lnLoad() {
     const o = lsGet('zcfy:lineup:v1', null) || {};
     const d = lnDefault();
     const pad = (a, n) => { a = Array.isArray(a) ? a.slice(0, n) : []; while (a.length < n) a.push(null); return a; };
-    return { fi: String(o.fi || d.fi), starters: pad(o.starters, 11), bench: pad(o.bench, 7) };
+    return { fi: String(o.fi || d.fi), starters: pad(o.starters, 11), bench: pad(o.bench, 12) };
   }
   function lnSave(o) { lsSet('zcfy:lineup:v1', o); touch(); }
 
